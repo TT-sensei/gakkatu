@@ -1,0 +1,1790 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#2563eb">
+  <title>学級活動話し合いサポートツール</title>
+  <style>
+    :root {
+      --bg-color: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-sub: #64748b;
+      --border-color: #cbd5e1;
+      --primary-color: #2563eb;
+      --primary-dark: #1d4ed8;
+      --primary-light: #eff6ff;
+      --accent-color: #3b82f6;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-color: #dc2626;
+      --shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+    }
+
+    body.theme-gakkukai {
+      --primary-color: #1d4ed8;
+      --primary-dark: #1e40af;
+      --primary-light: #eff6ff;
+      --accent-color: #2563eb;
+    }
+
+    body.theme-seikatsu {
+      --primary-color: #047857;
+      --primary-dark: #065f46;
+      --primary-light: #ecfdf5;
+      --accent-color: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button,
+    input,
+    textarea {
+      font: inherit;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    textarea:focus-visible,
+    summary:focus-visible {
+      outline: 4px solid rgba(37, 99, 235, 0.28);
+      outline-offset: 3px;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.45;
+      transform: none !important;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .screen {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      gap: 1rem;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0.8rem 1.5rem;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border: 2px solid transparent;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
+      user-select: none;
+      text-decoration: none;
+      touch-action: manipulation;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background-color: #e2e8f0;
+      color: #334155;
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background-color: #cbd5e1;
+    }
+
+    .btn-outline {
+      background-color: #ffffff;
+      border-color: var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-outline:hover:not(:disabled) {
+      background-color: #f1f5f9;
+    }
+
+    .btn-danger {
+      background-color: #fff;
+      border-color: #fca5a5;
+      color: #b91c1c;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background-color: #fef2f2;
+    }
+
+    .btn-large {
+      min-height: 62px;
+      padding: 1rem 2rem;
+      font-size: 1.4rem;
+    }
+
+    .start-header {
+      text-align: center;
+      padding: 1.4rem 0 0.5rem;
+    }
+
+    .start-header h1 {
+      font-size: clamp(1.8rem, 4vw, 2.4rem);
+      color: #0f172a;
+      margin-bottom: 0.4rem;
+    }
+
+    .start-header p {
+      font-size: 1.15rem;
+      color: var(--text-sub);
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin: auto 0;
+    }
+
+    .mode-card {
+      background: var(--card-bg);
+      border: 3px solid var(--border-color);
+      border-radius: 20px;
+      padding: 1.7rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      box-shadow: var(--shadow);
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .mode-card:hover {
+      transform: translateY(-3px);
+    }
+
+    .mode-card.gakkukai {
+      border-color: #2563eb;
+    }
+
+    .mode-card.seikatsu {
+      border-color: #047857;
+    }
+
+    .card-badge {
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 0.9rem;
+    }
+
+    .mode-card.gakkukai .card-badge {
+      background-color: #eff6ff;
+      color: #1d4ed8;
+    }
+
+    .mode-card.seikatsu .card-badge {
+      background-color: #ecfdf5;
+      color: #047857;
+    }
+
+    .mode-card h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .mode-card .target {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 0.9rem;
+    }
+
+    .mode-card .flow {
+      font-size: 1.12rem;
+      background-color: #f1f5f9;
+      padding: 0.8rem;
+      border-radius: 10px;
+      margin-bottom: 1.4rem;
+      font-weight: 700;
+    }
+
+    .start-footer {
+      text-align: center;
+      margin-top: auto;
+      padding: 1rem 0;
+    }
+
+    .setup-header,
+    .summary-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 1rem;
+    }
+
+    .setup-form {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin: auto 0;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .form-group label {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .required-mark {
+      color: var(--danger-color);
+      font-size: 0.95rem;
+      margin-left: 0.3rem;
+    }
+
+    .form-help {
+      color: var(--text-sub);
+      font-size: 0.95rem;
+    }
+
+    .form-control {
+      width: 100%;
+      min-height: 52px;
+      padding: 0.75rem 1rem;
+      font-size: 1.15rem;
+      border: 2px solid var(--border-color);
+      border-radius: 10px;
+      background-color: #ffffff;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary-color);
+    }
+
+    .time-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.8rem;
+      background-color: var(--primary-light);
+      padding: 1rem;
+      border-radius: 12px;
+    }
+
+    .time-input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+    }
+
+    .time-input-group label {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .time-input-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 700;
+    }
+
+    .time-input-wrapper input {
+      width: 100px;
+      text-align: right;
+    }
+
+    .setup-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .main-header {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 1rem 1.3rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      border-left: 8px solid var(--primary-color);
+    }
+
+    .main-header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .main-header-tag {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary-color);
+    }
+
+    .main-header-title {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      font-weight: 800;
+      overflow-wrap: anywhere;
+    }
+
+    .session-meta {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.7rem;
+      background-color: var(--card-bg);
+      border-radius: 14px;
+      padding: 0.8rem;
+      box-shadow: var(--shadow);
+    }
+
+    .meta-item {
+      background-color: var(--primary-light);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      min-width: 0;
+    }
+
+    .meta-label {
+      display: block;
+      color: var(--primary-dark);
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 0.15rem;
+    }
+
+    .meta-value {
+      display: block;
+      font-size: 1.08rem;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+
+    .stepper {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.5rem;
+      background-color: var(--card-bg);
+      padding: 0.8rem;
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .step-item {
+      flex: 1;
+      min-height: 50px;
+      text-align: center;
+      padding: 0.55rem 0.35rem;
+      border: 0;
+      border-radius: 8px;
+      background-color: #f1f5f9;
+      color: var(--text-sub);
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: default;
+    }
+
+    .step-item.active {
+      background-color: var(--primary-color);
+      color: #ffffff;
+      font-size: 1.15rem;
+    }
+
+    .step-item.completed {
+      background-color: #dbeafe;
+      color: var(--primary-dark);
+    }
+
+    body.theme-seikatsu .step-item.completed {
+      background-color: #d1fae5;
+    }
+
+    .main-content {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 1rem;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .guide-card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      overflow-y: auto;
+    }
+
+    .guide-section {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .guide-label {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--primary-color);
+    }
+
+    .guide-text {
+      font-size: 1.35rem;
+      font-weight: 800;
+      background-color: #f8fafc;
+      padding: 0.8rem 1rem;
+      border-radius: 10px;
+      border-left: 5px solid var(--primary-color);
+    }
+
+    .guide-list {
+      list-style-position: outside;
+      padding: 0.9rem 1rem 0.9rem 2rem;
+      font-size: 1.18rem;
+      background-color: #f8fafc;
+      border-radius: 10px;
+    }
+
+    .guide-list li + li {
+      margin-top: 0.45rem;
+    }
+
+    details.trouble-box {
+      background-color: #fff7ed;
+      border: 2px solid #fdba74;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    details.trouble-box summary {
+      padding: 0.8rem 1rem;
+      font-size: 1.17rem;
+      font-weight: 800;
+      color: #c2410c;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    details.trouble-box summary:hover {
+      background-color: #ffedd5;
+    }
+
+    details.trouble-box .trouble-content {
+      padding: 0.75rem 1rem 1rem;
+      border-top: 1px solid #fed7aa;
+    }
+
+    .side-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .timer-box {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .timer-display {
+      font-size: clamp(3rem, 7vw, 4.2rem);
+      font-weight: 800;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      line-height: 1;
+      padding: 0.5rem 1rem;
+      border-radius: 12px;
+      background-color: #f1f5f9;
+      width: 100%;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer-display.warning {
+      color: #dc2626;
+      background-color: #fef2f2;
+      animation: pulse 1s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { opacity: 1; }
+      to { opacity: 0.72; }
+    }
+
+    .timer-message {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #991b1b;
+      background-color: #fee2e2;
+      padding: 0.45rem 1rem;
+      border-radius: 8px;
+      width: 100%;
+      display: none;
+    }
+
+    .timer-message.active {
+      display: block;
+    }
+
+    .timer-controls {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem;
+      width: 100%;
+    }
+
+    .timer-btn {
+      min-height: 48px;
+      padding: 0.5rem 0.7rem;
+      font-size: 1.02rem;
+      border-radius: 8px;
+    }
+
+    .memo-box {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      padding: 1rem;
+      box-shadow: var(--shadow);
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .memo-box label {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .memo-box textarea {
+      width: 100%;
+      flex: 1;
+      min-height: 120px;
+      padding: 0.8rem;
+      font-size: 1.08rem;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      resize: vertical;
+      font-family: inherit;
+    }
+
+    .save-status {
+      min-height: 1.4em;
+      color: var(--success-text);
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .main-footer {
+      display: flex;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .main-footer .btn {
+      flex: 1;
+    }
+
+    .summary-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .summary-title {
+      font-size: 1.5rem;
+      color: var(--primary-dark);
+    }
+
+    .summary-meta {
+      display: grid;
+      gap: 0.7rem;
+    }
+
+    .summary-stage {
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 1rem;
+      background: #fff;
+    }
+
+    .summary-stage h3 {
+      color: var(--primary-color);
+      margin-bottom: 0.4rem;
+    }
+
+    .summary-stage p {
+      white-space: pre-wrap;
+      font-size: 1.08rem;
+    }
+
+    .summary-empty {
+      color: var(--text-sub);
+      font-style: italic;
+    }
+
+    .summary-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.8rem;
+    }
+
+    .summary-actions .btn {
+      flex: 1 1 220px;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 1.2rem;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      padding: 0.7rem 1rem;
+      border-radius: 999px;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 1000;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 850px) {
+      .main-content {
+        grid-template-columns: 1fr;
+      }
+
+      .session-meta {
+        grid-template-columns: 1fr;
+      }
+
+      .memo-box textarea {
+        min-height: 150px;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .container {
+        padding: 0.65rem;
+      }
+
+      .setup-header,
+      .summary-header,
+      .main-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .setup-actions,
+      .main-footer {
+        flex-direction: column;
+      }
+
+      .stepper {
+        overflow-x: auto;
+      }
+
+      .step-item {
+        min-width: 120px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+      }
+
+      #screen-start,
+      #screen-setup,
+      #screen-main,
+      .summary-header .btn,
+      .summary-actions {
+        display: none !important;
+      }
+
+      #screen-summary {
+        display: block !important;
+      }
+
+      .summary-card {
+        box-shadow: none;
+        padding: 0;
+      }
+    }
+  </style>
+</head>
+<body class="theme-gakkukai">
+  <div class="container">
+
+    <section id="screen-start" class="screen active" aria-labelledby="start-title">
+      <header class="start-header">
+        <h1 id="start-title">学級活動 話し合いサポート</h1>
+        <p>使う場面を選んでください</p>
+      </header>
+
+      <div class="card-grid">
+        <article class="mode-card gakkukai">
+          <div>
+            <span class="card-badge">学級活動（1）合意形成</span>
+            <h2>学級会を進める</h2>
+            <div class="target">司会グループが使います</div>
+            <div class="flow">出し合う → くらべ合う → まとめる</div>
+          </div>
+          <button class="btn btn-primary btn-large" type="button" onclick="selectMode('gakkukai')">
+            学級会をはじめる
+          </button>
+        </article>
+
+        <article class="mode-card seikatsu">
+          <div>
+            <span class="card-badge">学級活動（2）（3）意思決定</span>
+            <h2>自分の生活について考える</h2>
+            <div class="target">先生が進めます</div>
+            <div class="flow">つかむ → さぐる → 見つける → 決める</div>
+          </div>
+          <button class="btn btn-primary btn-large" type="button" onclick="selectMode('seikatsu')">
+            授業をはじめる
+          </button>
+        </article>
+      </div>
+
+      <footer class="start-footer">
+        <button class="btn btn-danger" type="button" onclick="confirmResetAllData()">
+          入力内容をすべて消す
+        </button>
+      </footer>
+    </section>
+
+    <section id="screen-setup" class="screen" aria-labelledby="setup-title">
+      <header class="setup-header">
+        <h2 id="setup-title">準備画面</h2>
+        <button class="btn btn-outline" type="button" onclick="backToStartFromSetup()">
+          スタート画面へ戻る
+        </button>
+      </header>
+
+      <form id="setup-form" class="setup-form" onsubmit="event.preventDefault(); startMainSession();">
+        <div id="form-fields-gakkukai" class="mode-fields">
+          <div class="form-group">
+            <label for="g-topic">議題<span class="required-mark">必須</span></label>
+            <input type="text" id="g-topic" class="form-control" maxlength="80"
+              placeholder="例：1年生を迎える会をしよう" required>
+          </div>
+
+          <div class="form-group">
+            <label for="g-reason">提案理由</label>
+            <input type="text" id="g-reason" class="form-control" maxlength="120"
+              placeholder="例：1年生と仲良くなり、学校を好きになってもらうため">
+          </div>
+
+          <div class="form-group">
+            <label for="g-goal">今日決めること</label>
+            <input type="text" id="g-goal" class="form-control" maxlength="120"
+              placeholder="例：出し物の種類とプログラム">
+          </div>
+
+          <div class="form-group">
+            <label>時間の設定（分）</label>
+            <p class="form-help">各段階に使う時間を決めます。</p>
+            <div class="time-inputs">
+              <div class="time-input-group">
+                <label for="g-time-0">出し合う</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="g-time-0" class="form-control" min="1" max="60" value="5">分
+                </div>
+              </div>
+              <div class="time-input-group">
+                <label for="g-time-1">くらべ合う</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="g-time-1" class="form-control" min="1" max="60" value="10">分
+                </div>
+              </div>
+              <div class="time-input-group">
+                <label for="g-time-2">まとめる</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="g-time-2" class="form-control" min="1" max="60" value="5">分
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="form-fields-seikatsu" class="mode-fields" hidden>
+          <div class="form-group">
+            <label for="s-topic">題材名<span class="required-mark">必須</span></label>
+            <input type="text" id="s-topic" class="form-control" maxlength="80"
+              placeholder="例：自分たちのそうじをよりよくしよう">
+          </div>
+
+          <div class="form-group">
+            <label for="s-goal">今日考えること</label>
+            <input type="text" id="s-goal" class="form-control" maxlength="120"
+              placeholder="例：どうすれば、すばやくそうじを始められるか">
+          </div>
+
+          <div class="form-group">
+            <label>時間の設定（分）</label>
+            <p class="form-help">授業の流れに合わせて調整できます。</p>
+            <div class="time-inputs">
+              <div class="time-input-group">
+                <label for="s-time-0">つかむ</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="s-time-0" class="form-control" min="1" max="60" value="5">分
+                </div>
+              </div>
+              <div class="time-input-group">
+                <label for="s-time-1">さぐる</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="s-time-1" class="form-control" min="1" max="60" value="5">分
+                </div>
+              </div>
+              <div class="time-input-group">
+                <label for="s-time-2">見つける</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="s-time-2" class="form-control" min="1" max="60" value="10">分
+                </div>
+              </div>
+              <div class="time-input-group">
+                <label for="s-time-3">決める</label>
+                <div class="time-input-wrapper">
+                  <input type="number" id="s-time-3" class="form-control" min="1" max="60" value="5">分
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="setup-actions">
+          <button type="button" class="btn btn-outline" onclick="backToStartFromSetup()">戻る</button>
+          <button type="submit" class="btn btn-primary btn-large">はじめる</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="screen-main" class="screen" aria-labelledby="main-topic-display">
+      <header class="main-header">
+        <div class="main-header-info">
+          <span id="main-badge" class="main-header-tag">学級会</span>
+          <div id="main-topic-display" class="main-header-title">議題タイトル</div>
+        </div>
+        <button class="btn btn-outline" type="button" onclick="confirmBackToStart()">
+          スタート画面へ戻る
+        </button>
+      </header>
+
+      <div id="session-meta" class="session-meta"></div>
+
+      <div id="stepper" class="stepper" aria-label="進行段階"></div>
+
+      <div class="main-content">
+        <main id="guide-card" class="guide-card" aria-live="polite"></main>
+
+        <aside class="side-card">
+          <div class="timer-box">
+            <div id="timer-display" class="timer-display" role="timer" aria-live="off">00:00</div>
+            <div id="timer-message" class="timer-message" role="status">時間です</div>
+            <div class="timer-controls">
+              <button id="timer-toggle-btn" class="btn btn-primary timer-btn" type="button" onclick="toggleTimer()">
+                スタート
+              </button>
+              <button class="btn btn-secondary timer-btn" type="button" onclick="addTimerMinutes(-1)">－1分</button>
+              <button class="btn btn-secondary timer-btn" type="button" onclick="addTimerMinutes(1)">＋1分</button>
+              <button class="btn btn-outline timer-btn" type="button" onclick="resetTimer()">リセット</button>
+            </div>
+          </div>
+
+          <div class="memo-box">
+            <label id="memo-label" for="stage-memo">この段階のメモ</label>
+            <textarea id="stage-memo" maxlength="1200"
+              placeholder="大切なことをメモできます。"
+              oninput="saveCurrentMemo()"></textarea>
+            <div id="save-status" class="save-status" aria-live="polite"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="main-footer">
+        <button id="btn-prev" class="btn btn-secondary btn-large" type="button" onclick="changeStep(-1)">
+          前へ
+        </button>
+        <button id="btn-next" class="btn btn-primary btn-large" type="button" onclick="handleNextButton()">
+          次へ
+        </button>
+      </footer>
+    </section>
+
+    <section id="screen-summary" class="screen" aria-labelledby="summary-heading">
+      <header class="summary-header">
+        <h2 id="summary-heading">話し合い・授業のまとめ</h2>
+        <button class="btn btn-outline" type="button" onclick="switchScreen('screen-main')">
+          進行画面へ戻る
+        </button>
+      </header>
+
+      <div id="summary-card" class="summary-card"></div>
+
+      <div class="summary-actions">
+        <button class="btn btn-primary" type="button" onclick="window.print()">印刷する</button>
+        <button class="btn btn-secondary" type="button" onclick="copySummary()">まとめをコピー</button>
+        <button class="btn btn-outline" type="button" onclick="switchScreen('screen-start')">スタート画面へ</button>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <script>
+    const STAGE_DATA = {
+      gakkukai: [
+        {
+          name: '出し合う',
+          say: '自分の考えを、理由といっしょに発表してください。',
+          do: '自分の考えを、理由といっしょに伝えます。',
+          trouble: [
+            'まだ意見を言っていない人はいませんか？',
+            '近くの人と少し相談してみましょう。',
+            'どうしてそう考えたのか、理由も教えてください。'
+          ]
+        },
+        {
+          name: 'くらべ合う',
+          say: '出た意見のよいところや心配なところを話し合ってください。',
+          do: 'よいところ、心配なところ、直せそうなところを考えます。',
+          trouble: [
+            '提案理由に合っているのはどれですか？',
+            '同じところや違うところはありますか？',
+            '二つの意見のよいところを合わせられませんか？'
+          ]
+        },
+        {
+          name: 'まとめる',
+          say: '提案理由に合うように、みんなが納得できる考えにまとめます。',
+          do: '選ぶ、合わせる、条件を付けるなどの方法で考えます。',
+          trouble: [
+            '二つの意見のよいところを合わせられませんか？',
+            '少し変えると賛成できますか？',
+            'まず試してから決めることはできますか？'
+          ]
+        }
+      ],
+      seikatsu: [
+        {
+          name: 'つかむ',
+          think: '今の自分の様子を振り返ります。',
+          questions: [
+            '今の自分はどうでしょう。',
+            'どんなことに困っていますか。',
+            'このままでよいでしょうか。'
+          ]
+        },
+        {
+          name: 'さぐる',
+          think: '原因や理由を考えます。',
+          questions: [
+            'なぜそうなっているのでしょう。',
+            'いつ、どんなときに起こりますか。',
+            '自分の行動に原因はありませんか。'
+          ]
+        },
+        {
+          name: '見つける',
+          think: 'よりよくする方法を見つけます。',
+          questions: [
+            'どんな方法がありそうですか。',
+            '友達の方法で使えそうなものはありますか。',
+            '続けられそうな工夫は何ですか。'
+          ]
+        },
+        {
+          name: '決める',
+          think: '自分に合った方法を決めます。',
+          points: [
+            '自分に合っている',
+            '今日からできる',
+            '続けられそう',
+            'できたか確かめられる'
+          ],
+          template: 'わたしは、〇〇のときに、〇〇します。できたかどうかは、〇〇で確かめます。'
+        }
+      ]
+    };
+
+    const STORAGE_KEY = 'gakkatsu_support_tool_data_v2';
+
+    const DEFAULT_DATA = {
+      mode: 'gakkukai',
+      gakkukai: {
+        topic: '',
+        reason: '',
+        goal: '',
+        times: [5, 10, 5],
+        notes: ['', '', '']
+      },
+      seikatsu: {
+        topic: '',
+        goal: '',
+        times: [5, 5, 10, 5],
+        notes: ['', '', '', '']
+      }
+    };
+
+    let appData = structuredCloneSafe(DEFAULT_DATA);
+    let currentStep = 0;
+    let saveStatusTimer = null;
+    let toastTimer = null;
+
+    let timerState = {
+      secondsLeft: 0,
+      initialSeconds: 0,
+      isRunning: false,
+      intervalId: null
+    };
+
+    let audioCtx = null;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadStorageData();
+      updateSetupFormValues();
+      applyTheme(appData.mode);
+      wireAutoSave();
+    });
+
+    window.addEventListener('beforeunload', () => {
+      readSetupFormValues(false);
+      saveStorageData();
+    });
+
+    function structuredCloneSafe(value) {
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function mergeAppData(saved) {
+      const merged = structuredCloneSafe(DEFAULT_DATA);
+      if (!saved || typeof saved !== 'object') return merged;
+
+      merged.mode = saved.mode === 'seikatsu' ? 'seikatsu' : 'gakkukai';
+
+      ['gakkukai', 'seikatsu'].forEach(mode => {
+        if (!saved[mode] || typeof saved[mode] !== 'object') return;
+        merged[mode] = { ...merged[mode], ...saved[mode] };
+
+        const expectedLength = STAGE_DATA[mode].length;
+        merged[mode].times = Array.from({ length: expectedLength }, (_, i) => {
+          const val = Number(saved[mode].times?.[i]);
+          return Number.isFinite(val) && val >= 1 && val <= 60
+            ? val
+            : DEFAULT_DATA[mode].times[i];
+        });
+
+        merged[mode].notes = Array.from({ length: expectedLength }, (_, i) =>
+          typeof saved[mode].notes?.[i] === 'string' ? saved[mode].notes[i] : ''
+        );
+      });
+
+      return merged;
+    }
+
+    function loadStorageData() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+
+      try {
+        appData = mergeAppData(JSON.parse(saved));
+      } catch (error) {
+        console.error('保存データを読み込めませんでした。', error);
+        appData = structuredCloneSafe(DEFAULT_DATA);
+      }
+    }
+
+    function saveStorageData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+      } catch (error) {
+        console.error('保存できませんでした。', error);
+        showToast('保存できませんでした');
+      }
+    }
+
+    function wireAutoSave() {
+      document.querySelectorAll('#setup-form input').forEach(input => {
+        input.addEventListener('input', () => {
+          readSetupFormValues(false);
+          saveStorageData();
+        });
+        input.addEventListener('change', () => {
+          readSetupFormValues(false);
+          saveStorageData();
+        });
+      });
+    }
+
+    function confirmResetAllData() {
+      const ok = confirm('入力したすべての内容を消して、初期状態に戻しますか？');
+      if (!ok) return;
+
+      localStorage.removeItem(STORAGE_KEY);
+      appData = structuredCloneSafe(DEFAULT_DATA);
+      currentStep = 0;
+      updateSetupFormValues();
+      applyTheme('gakkukai');
+      showToast('入力内容を初期化しました');
+    }
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(el => el.classList.remove('active'));
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      pauseTimer();
+    }
+
+    function applyTheme(mode) {
+      document.body.className = mode === 'seikatsu' ? 'theme-seikatsu' : 'theme-gakkukai';
+      document.querySelector('meta[name="theme-color"]').setAttribute(
+        'content',
+        mode === 'seikatsu' ? '#047857' : '#2563eb'
+      );
+    }
+
+    function selectMode(mode) {
+      appData.mode = mode;
+      applyTheme(mode);
+
+      document.getElementById('setup-title').textContent =
+        mode === 'gakkukai'
+          ? '準備（学級会）'
+          : '準備（自分の生活について考える）';
+
+      document.getElementById('form-fields-gakkukai').hidden = mode !== 'gakkukai';
+      document.getElementById('form-fields-seikatsu').hidden = mode !== 'seikatsu';
+
+      document.getElementById('g-topic').required = mode === 'gakkukai';
+      document.getElementById('s-topic').required = mode === 'seikatsu';
+
+      updateSetupFormValues();
+      saveStorageData();
+      switchScreen('screen-setup');
+
+      setTimeout(() => {
+        document.getElementById(mode === 'gakkukai' ? 'g-topic' : 's-topic').focus();
+      }, 0);
+    }
+
+    function updateSetupFormValues() {
+      document.getElementById('g-topic').value = appData.gakkukai.topic || '';
+      document.getElementById('g-reason').value = appData.gakkukai.reason || '';
+      document.getElementById('g-goal').value = appData.gakkukai.goal || '';
+      document.getElementById('g-time-0').value = appData.gakkukai.times[0];
+      document.getElementById('g-time-1').value = appData.gakkukai.times[1];
+      document.getElementById('g-time-2').value = appData.gakkukai.times[2];
+
+      document.getElementById('s-topic').value = appData.seikatsu.topic || '';
+      document.getElementById('s-goal').value = appData.seikatsu.goal || '';
+      document.getElementById('s-time-0').value = appData.seikatsu.times[0];
+      document.getElementById('s-time-1').value = appData.seikatsu.times[1];
+      document.getElementById('s-time-2').value = appData.seikatsu.times[2];
+      document.getElementById('s-time-3').value = appData.seikatsu.times[3];
+    }
+
+    function normalizeMinutes(value, fallback) {
+      const num = Number.parseInt(value, 10);
+      if (!Number.isFinite(num)) return fallback;
+      return Math.min(60, Math.max(1, num));
+    }
+
+    function readSetupFormValues(showSaved = true) {
+      appData.gakkukai.topic = document.getElementById('g-topic').value.trim();
+      appData.gakkukai.reason = document.getElementById('g-reason').value.trim();
+      appData.gakkukai.goal = document.getElementById('g-goal').value.trim();
+      appData.gakkukai.times[0] = normalizeMinutes(document.getElementById('g-time-0').value, 5);
+      appData.gakkukai.times[1] = normalizeMinutes(document.getElementById('g-time-1').value, 10);
+      appData.gakkukai.times[2] = normalizeMinutes(document.getElementById('g-time-2').value, 5);
+
+      appData.seikatsu.topic = document.getElementById('s-topic').value.trim();
+      appData.seikatsu.goal = document.getElementById('s-goal').value.trim();
+      appData.seikatsu.times[0] = normalizeMinutes(document.getElementById('s-time-0').value, 5);
+      appData.seikatsu.times[1] = normalizeMinutes(document.getElementById('s-time-1').value, 5);
+      appData.seikatsu.times[2] = normalizeMinutes(document.getElementById('s-time-2').value, 10);
+      appData.seikatsu.times[3] = normalizeMinutes(document.getElementById('s-time-3').value, 5);
+
+      saveStorageData();
+      if (showSaved) showToast('準備内容を保存しました');
+    }
+
+    function backToStartFromSetup() {
+      readSetupFormValues(false);
+      switchScreen('screen-start');
+    }
+
+    function confirmBackToStart() {
+      saveCurrentMemo(false);
+      const ok = confirm('進行を止めてスタート画面へ戻りますか？\n入力した内容やメモは保存されています。');
+      if (ok) switchScreen('screen-start');
+    }
+
+    function startMainSession() {
+      const form = document.getElementById('setup-form');
+      if (!form.reportValidity()) return;
+
+      readSetupFormValues(false);
+      currentStep = 0;
+      renderMainHeader();
+      renderSessionMeta();
+      renderStepper();
+      loadStepContent(currentStep);
+      switchScreen('screen-main');
+    }
+
+    function renderMainHeader() {
+      const mode = appData.mode;
+      const data = appData[mode];
+
+      document.getElementById('main-badge').textContent =
+        mode === 'gakkukai'
+          ? '学級活動（1）学級会'
+          : '学級活動（2）（3）意思決定';
+
+      document.getElementById('main-topic-display').textContent =
+        mode === 'gakkukai'
+          ? `議題：${data.topic || '未設定'}`
+          : `題材：${data.topic || '未設定'}`;
+    }
+
+    function renderSessionMeta() {
+      const container = document.getElementById('session-meta');
+      container.replaceChildren();
+
+      const mode = appData.mode;
+      const data = appData[mode];
+
+      if (mode === 'gakkukai') {
+        container.appendChild(createMetaItem('提案理由', data.reason || 'まだ入力されていません'));
+        container.appendChild(createMetaItem('今日決めること', data.goal || 'まだ入力されていません'));
+      } else {
+        container.appendChild(createMetaItem('今日考えること', data.goal || 'まだ入力されていません'));
+        container.appendChild(createMetaItem('ゴール', '自分に合った、続けられる方法を決める'));
+      }
+    }
+
+    function createMetaItem(label, value) {
+      const item = document.createElement('div');
+      item.className = 'meta-item';
+
+      const labelEl = document.createElement('span');
+      labelEl.className = 'meta-label';
+      labelEl.textContent = label;
+
+      const valueEl = document.createElement('span');
+      valueEl.className = 'meta-value';
+      valueEl.textContent = value;
+
+      item.append(labelEl, valueEl);
+      return item;
+    }
+
+    function renderStepper() {
+      const stepper = document.getElementById('stepper');
+      stepper.replaceChildren();
+
+      STAGE_DATA[appData.mode].forEach((stage, idx) => {
+        const item = document.createElement('div');
+        item.className = 'step-item';
+        item.setAttribute('aria-current', idx === currentStep ? 'step' : 'false');
+
+        if (idx === currentStep) item.classList.add('active');
+        if (idx < currentStep) item.classList.add('completed');
+
+        item.textContent = `${idx + 1}. ${stage.name}`;
+        stepper.appendChild(item);
+      });
+    }
+
+    function changeStep(delta) {
+      saveCurrentMemo(false);
+
+      const stages = STAGE_DATA[appData.mode];
+      const newStep = currentStep + delta;
+      if (newStep < 0 || newStep >= stages.length) return;
+
+      currentStep = newStep;
+      renderStepper();
+      loadStepContent(currentStep);
+    }
+
+    function handleNextButton() {
+      const stages = STAGE_DATA[appData.mode];
+      if (currentStep === stages.length - 1) {
+        finishSession();
+      } else {
+        changeStep(1);
+      }
+    }
+
+    function loadStepContent(stepIndex) {
+      pauseTimer();
+
+      const mode = appData.mode;
+      const stageInfo = STAGE_DATA[mode][stepIndex];
+      const container = document.getElementById('guide-card');
+      container.replaceChildren();
+
+      if (mode === 'gakkukai') {
+        container.appendChild(createGuideSection('司会が言うこと', stageInfo.say));
+        container.appendChild(createGuideSection('みんながすること', stageInfo.do));
+        container.appendChild(createTroubleBox(stageInfo.trouble));
+      } else {
+        container.appendChild(createGuideSection('今考えること', stageInfo.think));
+
+        if (stageInfo.questions) {
+          container.appendChild(createListSection('子どもへの問い', stageInfo.questions));
+        }
+
+        if (stageInfo.points) {
+          container.appendChild(createListSection('考えるポイント', stageInfo.points));
+        }
+
+        if (stageInfo.template) {
+          const section = createGuideSection('決定の文章の型', stageInfo.template);
+          const text = section.querySelector('.guide-text');
+          text.style.borderLeftColor = '#f59e0b';
+          text.style.backgroundColor = '#fffbeb';
+          container.appendChild(section);
+        }
+      }
+
+      const stages = STAGE_DATA[mode];
+      const isLast = stepIndex === stages.length - 1;
+
+      document.getElementById('btn-prev').disabled = stepIndex === 0;
+      document.getElementById('btn-next').textContent = isLast
+        ? (mode === 'gakkukai' ? '話し合いを終える' : '授業を終える')
+        : '次へ';
+
+      const memoTextarea = document.getElementById('stage-memo');
+      const memoLabel = document.getElementById('memo-label');
+      memoTextarea.value = appData[mode].notes[stepIndex] || '';
+
+      if (mode === 'gakkukai' && isLast) {
+        memoLabel.textContent = '決まったこと・役割分担';
+        memoTextarea.placeholder = '決まったこと、役割、気を付けることなどを書きます。';
+      } else if (mode === 'seikatsu' && isLast) {
+        memoLabel.textContent = '自分が決めたこと';
+        memoTextarea.placeholder = '自分が取り組むことや、確かめ方を書きます。';
+      } else {
+        memoLabel.textContent = 'この段階のメモ';
+        memoTextarea.placeholder = '大切なことをメモできます。';
+      }
+
+      document.getElementById('save-status').textContent = '';
+
+      const defaultMinutes = appData[mode].times[stepIndex] || 5;
+      initTimer(defaultMinutes * 60);
+    }
+
+    function createGuideSection(label, text) {
+      const section = document.createElement('section');
+      section.className = 'guide-section';
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'guide-label';
+      labelEl.textContent = label;
+
+      const textEl = document.createElement('div');
+      textEl.className = 'guide-text';
+      textEl.textContent = text;
+
+      section.append(labelEl, textEl);
+      return section;
+    }
+
+    function createListSection(label, items) {
+      const section = document.createElement('section');
+      section.className = 'guide-section';
+
+      const labelEl = document.createElement('div');
+      labelEl.className = 'guide-label';
+      labelEl.textContent = label;
+
+      const list = document.createElement('ul');
+      list.className = 'guide-list';
+
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+      section.append(labelEl, list);
+      return section;
+    }
+
+    function createTroubleBox(items) {
+      const details = document.createElement('details');
+      details.className = 'trouble-box';
+
+      const summary = document.createElement('summary');
+      summary.textContent = '困ったときの言葉';
+
+      const content = document.createElement('div');
+      content.className = 'trouble-content';
+
+      const list = document.createElement('ul');
+      list.className = 'guide-list';
+
+      items.forEach(item => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        list.appendChild(li);
+      });
+
+      content.appendChild(list);
+      details.append(summary, content);
+      return details;
+    }
+
+    function saveCurrentMemo(showStatus = true) {
+      const textarea = document.getElementById('stage-memo');
+      if (!textarea || !document.getElementById('screen-main').classList.contains('active')) return;
+
+      appData[appData.mode].notes[currentStep] = textarea.value;
+      saveStorageData();
+
+      if (showStatus) {
+        const status = document.getElementById('save-status');
+        status.textContent = '保存しました';
+
+        clearTimeout(saveStatusTimer);
+        saveStatusTimer = setTimeout(() => {
+          status.textContent = '';
+        }, 1200);
+      }
+    }
+
+    function initTimer(seconds) {
+      pauseTimer();
+      timerState.initialSeconds = Math.max(0, seconds);
+      timerState.secondsLeft = timerState.initialSeconds;
+      updateTimerDisplay();
+      document.getElementById('timer-message').classList.remove('active');
+    }
+
+    function updateTimerDisplay() {
+      const display = document.getElementById('timer-display');
+      const m = Math.floor(timerState.secondsLeft / 60);
+      const s = timerState.secondsLeft % 60;
+      display.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+
+      display.classList.toggle(
+        'warning',
+        timerState.secondsLeft <= 60 && timerState.secondsLeft > 0
+      );
+    }
+
+    function toggleTimer() {
+      initAudio();
+
+      if (timerState.isRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (timerState.secondsLeft <= 0 || timerState.isRunning) return;
+
+      timerState.isRunning = true;
+      const button = document.getElementById('timer-toggle-btn');
+      button.textContent = '一時停止';
+      button.className = 'btn btn-secondary timer-btn';
+      document.getElementById('timer-message').classList.remove('active');
+
+      timerState.intervalId = window.setInterval(() => {
+        timerState.secondsLeft = Math.max(0, timerState.secondsLeft - 1);
+        updateTimerDisplay();
+
+        if (timerState.secondsLeft === 0) {
+          pauseTimer();
+          timerFinished();
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerState.isRunning = false;
+
+      if (timerState.intervalId !== null) {
+        clearInterval(timerState.intervalId);
+        timerState.intervalId = null;
+      }
+
+      const button = document.getElementById('timer-toggle-btn');
+      if (button) {
+        button.textContent = 'スタート';
+        button.className = 'btn btn-primary timer-btn';
+      }
+    }
+
+    function addTimerMinutes(minutes) {
+      timerState.secondsLeft = Math.max(0, timerState.secondsLeft + minutes * 60);
+      timerState.initialSeconds = Math.max(timerState.initialSeconds, timerState.secondsLeft);
+      updateTimerDisplay();
+
+      if (timerState.secondsLeft > 0) {
+        document.getElementById('timer-message').classList.remove('active');
+      }
+    }
+
+    function resetTimer() {
+      initTimer(timerState.initialSeconds);
+    }
+
+    function timerFinished() {
+      document.getElementById('timer-message').classList.add('active');
+      playFinishSound();
+
+      if ('vibrate' in navigator) {
+        navigator.vibrate([180, 100, 180]);
+      }
+    }
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playFinishSound() {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+
+        notes.forEach((frequency, index) => {
+          const oscillator = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const start = now + index * 0.12;
+
+          oscillator.type = 'sine';
+          oscillator.frequency.setValueAtTime(frequency, start);
+
+          gain.gain.setValueAtTime(0.22, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.32);
+
+          oscillator.connect(gain);
+          gain.connect(audioCtx.destination);
+
+          oscillator.start(start);
+          oscillator.stop(start + 0.34);
+        });
+      } catch (error) {
+        console.log('音声を再生できませんでした。', error);
+      }
+    }
+
+    function finishSession() {
+      saveCurrentMemo(false);
+      pauseTimer();
+      renderSummary();
+      switchScreen('screen-summary');
+    }
+
+    function renderSummary() {
+      const mode = appData.mode;
+      const data = appData[mode];
+      const container = document.getElementById('summary-card');
+      container.replaceChildren();
+
+      const title = document.createElement('h2');
+      title.className = 'summary-title';
+      title.textContent = mode === 'gakkukai'
+        ? `議題：${data.topic || '未設定'}`
+        : `題材：${data.topic || '未設定'}`;
+
+      container.appendChild(title);
+
+      const meta = document.createElement('div');
+      meta.className = 'summary-meta';
+
+      if (mode === 'gakkukai') {
+        meta.appendChild(createMetaItem('提案理由', data.reason || '未入力'));
+        meta.appendChild(createMetaItem('今日決めること', data.goal || '未入力'));
+      } else {
+        meta.appendChild(createMetaItem('今日考えること', data.goal || '未入力'));
+      }
+
+      container.appendChild(meta);
+
+      STAGE_DATA[mode].forEach((stage, index) => {
+        const section = document.createElement('section');
+        section.className = 'summary-stage';
+
+        const heading = document.createElement('h3');
+        heading.textContent = `${index + 1}. ${stage.name}`;
+
+        const paragraph = document.createElement('p');
+        const note = data.notes[index]?.trim();
+        paragraph.textContent = note || 'メモはありません。';
+        if (!note) paragraph.className = 'summary-empty';
+
+        section.append(heading, paragraph);
+        container.appendChild(section);
+      });
+    }
+
+    async function copySummary() {
+      const text = buildSummaryText();
+
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('まとめをコピーしました');
+      } catch (error) {
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.opacity = '0';
+        document.body.appendChild(textarea);
+        textarea.select();
+
+        try {
+          document.execCommand('copy');
+          showToast('まとめをコピーしました');
+        } catch (copyError) {
+          showToast('コピーできませんでした');
+        } finally {
+          textarea.remove();
+        }
+      }
+    }
+
+    function buildSummaryText() {
+      const mode = appData.mode;
+      const data = appData[mode];
+      const lines = [];
+
+      lines.push(mode === 'gakkukai'
+        ? `議題：${data.topic || '未設定'}`
+        : `題材：${data.topic || '未設定'}`);
+
+      if (mode === 'gakkukai') {
+        lines.push(`提案理由：${data.reason || '未入力'}`);
+        lines.push(`今日決めること：${data.goal || '未入力'}`);
+      } else {
+        lines.push(`今日考えること：${data.goal || '未入力'}`);
+      }
+
+      lines.push('');
+
+      STAGE_DATA[mode].forEach((stage, index) => {
+        lines.push(`【${stage.name}】`);
+        lines.push(data.notes[index]?.trim() || 'メモなし');
+        lines.push('');
+      });
+
+      return lines.join('\n').trim();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.add('show');
+
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('show');
+      }, 1800);
+    }
+  </script>
+</body>
+</html>
